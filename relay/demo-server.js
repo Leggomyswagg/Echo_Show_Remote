@@ -39,7 +39,7 @@ function send(res, status, body) {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': process.env.APP_ORIGIN || '*',
+    'Access-Control-Allow-Origin': process.env.APP_ORIGIN || 'http://127.0.0.1:8081',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Relay-Token',
     'Cache-Control': 'no-store',
@@ -143,7 +143,7 @@ function readJson(req) {
 async function handle(req, res) {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
-      'Access-Control-Allow-Origin': process.env.APP_ORIGIN || '*',
+      'Access-Control-Allow-Origin': process.env.APP_ORIGIN || 'http://127.0.0.1:8081',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Relay-Token',
     });

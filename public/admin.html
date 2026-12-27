@@ -371,11 +371,20 @@ function renderStats() {
 }
 
 // ── Table ────────────────────────────────────────────────
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function typeLabel(type, value) {
   if (type === 'free_premium') return 'Free Premium';
-  if (type === 'trial_days') return `${value}d Trial`;
-  if (type === 'percent_off') return `${value}% Off`;
-  return type;
+  if (type === 'trial_days') return `${escapeHtml(value)}d Trial`;
+  if (type === 'percent_off') return `${escapeHtml(value)}% Off`;
+  return escapeHtml(type);
 }
 
 function statusLabel(p) {
@@ -398,26 +407,35 @@ function renderTable() {
     </td></tr>`;
     return;
   }
-  tbody.innerHTML = promos.slice().reverse().map(p => `
+  tbody.innerHTML = promos.slice().reverse().map(p => {
+    const id = escapeHtml(p.id);
+    const code = escapeHtml(p.code);
+    const type = ['free_premium', 'trial_days', 'percent_off'].includes(p.type) ? p.type : 'free_premium';
+    const value = escapeHtml(p.value);
+    const uses = escapeHtml(p.usedCount);
+    const maxUses = p.maxUses !== null ? escapeHtml(p.maxUses) : '∞';
+    const note = escapeHtml(p.note || '—');
+    return `
     <tr>
       <td>
-        <span class="code-badge">${p.code}</span>
-        <button class="btn-sm btn-copy" title="Copy code" onclick="copyCode('${p.code}')" style="border:none;padding:4px 6px;margin-left:4px">⧉</button>
+        <span class="code-badge">${code}</span>
+        <button class="btn-sm btn-copy" title="Copy code" data-code="${code}" onclick="copyCode(this.dataset.code)" style="border:none;padding:4px 6px;margin-left:4px">⧉</button>
       </td>
-      <td><span class="type-chip type-${p.type}">${typeLabel(p.type, p.value)}</span></td>
-      <td style="color:var(--orange);font-weight:700">${p.type === 'free_premium' ? '—' : p.type === 'trial_days' ? `${p.value} days` : `${p.value}%`}</td>
-      <td>${p.usedCount}${p.maxUses !== null ? ` / ${p.maxUses}` : ' / ∞'}</td>
+      <td><span class="type-chip type-${type}">${typeLabel(p.type, p.value)}</span></td>
+      <td style="color:var(--orange);font-weight:700">${p.type === 'free_premium' ? '—' : p.type === 'trial_days' ? `${value} days` : `${value}%`}</td>
+      <td>${uses}${p.maxUses !== null ? ` / ${maxUses}` : ' / ∞'}</td>
       <td>${fmtDate(p.expiresAt)}</td>
       <td>${statusLabel(p)}</td>
-      <td style="color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.note || '—'}</td>
+      <td style="color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${note}</td>
       <td>
         <div class="actions">
-          <button class="btn-sm" onclick="openEdit('${p.id}')">Edit</button>
-          <button class="btn-sm danger" onclick="openDelete('${p.id}','${p.code}')">Delete</button>
+          <button class="btn-sm" data-id="${id}" onclick="openEdit(this.dataset.id)">Edit</button>
+          <button class="btn-sm danger" data-id="${id}" data-code="${code}" onclick="openDelete(this.dataset.id, this.dataset.code)">Delete</button>
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function copyCode(code) {

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { applyCors } from '../lib/cors';
 import { redis } from '../lib/redis';
 
 export interface Promotion {
@@ -16,11 +17,8 @@ export interface Promotion {
 
 const PROMOTIONS_KEY = 'echo_remote:promotions';
 
-function cors(res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', process.env.APP_ORIGIN ?? '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Cache-Control', 'no-store');
+function cors(req: VercelRequest, res: VercelResponse) {
+  applyCors(req, res, 'GET, POST, PUT, DELETE, OPTIONS', 'Content-Type, Authorization');
 }
 
 function checkAuth(req: VercelRequest): boolean {
@@ -41,7 +39,7 @@ async function saveAll(promos: Promotion[]): Promise<void> {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  cors(res);
+  cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' });
   if (!redis) return res.status(503).json({ error: 'Promotion storage is not configured' });

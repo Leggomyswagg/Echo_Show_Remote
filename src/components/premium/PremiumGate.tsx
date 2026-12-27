@@ -3,12 +3,23 @@ import {
   View, Text, StyleSheet, Modal, TouchableOpacity,
   TouchableWithoutFeedback, ActivityIndicator, Alert, TextInput,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePremium } from '../../context/PremiumContext';
 import { Colors } from '../../utils/colors';
 import { PRICING } from '../../utils/premiumFeatures';
+
+const PROMO_CLIENT_KEY = 'promo_client_id_v1';
+
+async function getPromoClientId(): Promise<string> {
+  const existing = await AsyncStorage.getItem(PROMO_CLIENT_KEY);
+  if (existing && /^[A-Za-z0-9_-]{12,80}$/.test(existing)) return existing;
+  const created = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  await AsyncStorage.setItem(PROMO_CLIENT_KEY, created);
+  return created;
+}
 
 interface Props {
   visible: boolean;
@@ -69,9 +80,10 @@ export function PremiumGate({ visible, onClose, featureName }: Props) {
     setLoading('promo');
     const code = promoCode.trim().toUpperCase();
     try {
+      const clientId = await getPromoClientId();
       const res = await fetch('/api/validate-promo', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Echo-Client': clientId },
         body: JSON.stringify({ code }),
       });
       const data = await res.json();
