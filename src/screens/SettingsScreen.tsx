@@ -15,6 +15,7 @@ import { usePremium } from '../context/PremiumContext';
 import { Storage } from '../utils/storage';
 import { isTablet } from '../utils/responsive';
 import { PRICING } from '../utils/premiumFeatures';
+import { PRIVACY_URL, SITE_DOMAIN, SUPPORT_URL, TERMS_URL } from '../utils/site';
 
 const GENERATIONS = [
   { id: 'show5', label: 'Echo Show 5', desc: '5.5" • 3rd Gen', color: Colors.echoGenerations.show5 },
@@ -105,10 +106,10 @@ export function SettingsScreen() {
           <SectionCard title="Preferences" icon="tune"><Row label="Kid Mode"><Switch value={kidModeActive} onValueChange={v => openPremiumFeature(() => setKidMode(v))} /></Row><Row label="Accessibility Mode"><Switch value={accessibilityMode} onValueChange={v => openPremiumFeature(() => setAccessibilityMode(v))} /></Row><Text style={styles.hint}>Accessibility and family controls are available with Premium.</Text>{pinMode === null ? <TouchableOpacity style={styles.secondaryBtn} onPress={() => openPremiumFeature(() => setPinMode(parentalPin ? 'remove' : 'set'))}><Text style={styles.secondaryBtnText}>{parentalPin ? 'Remove Parental PIN' : 'Set Parental PIN'}</Text></TouchableOpacity> : <><TextInput value={pinInput} onChangeText={setPinInput} style={styles.input} placeholder="4+ digit PIN" placeholderTextColor={Colors.gray} keyboardType="number-pad" secureTextEntry /><TouchableOpacity style={styles.primaryBtn} onPress={pinMode === 'set' ? handleSetPin : handleRemovePin}><Text style={styles.primaryBtnText}>{pinMode === 'set' ? 'Save PIN' : 'Confirm PIN Removal'}</Text></TouchableOpacity></>}</SectionCard>
           <SectionCard title="Privacy & Data" icon="shield-lock"><TouchableOpacity style={styles.secondaryBtn} onPress={handleClearHistory} disabled={historyClearing}>{historyClearing ? <ActivityIndicator size="small" color={Colors.white} /> : <Text style={styles.secondaryBtnText}>Clear Command History</Text>}</TouchableOpacity></SectionCard>
           <SectionCard title="About & Legal" icon="information-outline">
-            <Text style={styles.hint}>Echo Show Remote 1.1.0 · Demo Mode works without hardware or an account.</Text>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/privacy' : 'https://echo-show-remote.vercel.app/privacy')}><Text style={styles.secondaryBtnText}>Privacy Policy</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/terms' : 'https://echo-show-remote.vercel.app/terms')}><Text style={styles.secondaryBtnText}>Terms of Use</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL('https://github.com/Leggomyswagg/Echo_Show_Remote/issues')}><Text style={styles.secondaryBtnText}>Support</Text></TouchableOpacity>
+            <Text style={styles.hint}>Echo Show Remote 1.1.0 · {SITE_DOMAIN} · Demo Mode works without hardware or an account.</Text>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/privacy.html' : PRIVACY_URL)}><Text style={styles.secondaryBtnText}>Privacy Policy</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/terms.html' : TERMS_URL)}><Text style={styles.secondaryBtnText}>Terms of Use</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/support.html' : SUPPORT_URL)}><Text style={styles.secondaryBtnText}>Support</Text></TouchableOpacity>
           </SectionCard>
           <View style={{ height: 80 }} />
         </ScrollView>

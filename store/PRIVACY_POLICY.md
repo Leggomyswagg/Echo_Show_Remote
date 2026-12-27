@@ -34,4 +34,4 @@ The app is a general utility and is not directed at children under 13.
 
 ## Contact
 
-Open a support request at https://github.com/Leggomyswagg/Echo_Show_Remote/issues
+Visit https://echoshow.remote/support or email privacy@echoshow.remote

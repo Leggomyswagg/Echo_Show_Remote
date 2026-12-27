@@ -46,4 +46,9 @@ To test live control, a reviewer would need a user-operated relay on the same ne
 
 No account is required. There are no in-app purchases in the current demo build; Premium screens unlock automatically in Demo Mode so the full interface can be reviewed.
 
-Contact: use the support URL in App Store Connect.
+Contact: https://echoshow.remote/support
+
+Marketing URL: https://echoshow.remote
+Privacy Policy URL: https://echoshow.remote/privacy
+Support URL: https://echoshow.remote/support
+Display domain: EchoShow.Remote

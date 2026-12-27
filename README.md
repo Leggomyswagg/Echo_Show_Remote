@@ -1,6 +1,6 @@
 # Echo Show Remote
 
-Echo Show Remote is a phone and web remote for Amazon Echo Show devices. It ships with a built-in **demo Echo** so the app is usable immediately, plus a live relay path for real devices.
+Echo Show Remote is a phone and web remote for Amazon Echo Show devices. The public site is [EchoShow.Remote](https://echoshow.remote). It ships with a built-in **demo Echo** so the app is usable immediately, plus a live relay path for real devices.
 
 ## What you can do right now
 

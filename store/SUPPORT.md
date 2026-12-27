@@ -23,4 +23,4 @@ Echo Show Remote includes Demo Mode, so you can try the remote without hardware.
 
 ## Contact
 
-https://github.com/Leggomyswagg/Echo_Show_Remote/issues
+https://echoshow.remote/support

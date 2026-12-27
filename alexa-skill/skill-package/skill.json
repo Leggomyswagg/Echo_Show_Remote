@@ -13,8 +13,8 @@
             "Alexa, ask Echo Show Remote for help"
           ],
           "keywords": ["remote", "echo show", "controller", "smart home", "alexa app"],
-          "smallIconUri": "https://echo-show-remote.vercel.app/skill-icon-108.png",
-          "largeIconUri": "https://echo-show-remote.vercel.app/skill-icon-512.png"
+          "smallIconUri": "https://echoshow.remote/skill-icon-108.png",
+          "largeIconUri": "https://echoshow.remote/skill-icon-512.png"
         }
       },
       "isAvailableWorldwide": false,
@@ -52,8 +52,8 @@
       "containsAds": false,
       "locales": {
         "en-US": {
-          "privacyPolicyUrl": "https://echo-show-remote.vercel.app/privacy",
-          "termsOfUseUrl": "https://echo-show-remote.vercel.app/terms"
+          "privacyPolicyUrl": "https://echoshow.remote/privacy",
+          "termsOfUseUrl": "https://echoshow.remote/terms"
         }
       }
     }

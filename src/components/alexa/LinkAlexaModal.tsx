@@ -24,7 +24,7 @@ interface Props {
 }
 
 const SKILL_URL = 'https://alexa.amazon.com/spa/index.html#skills/entity/echo-show-remote';
-const CLOUD_URL = 'https://echo-show-remote.vercel.app';
+const CLOUD_URL = 'https://echoshow.remote';
 
 export function LinkAlexaModal({ visible, onClose }: Props) {
   const { updateSettings, settings } = useApp();
