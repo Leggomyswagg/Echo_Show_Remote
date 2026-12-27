@@ -34,4 +34,4 @@ The app is a general utility and is not directed at children under 13.
 
 ## Contact
 
-Visit https://echoshow.remote/support or email privacy@echoshow.remote
+Visit https://echoshowremote.com/support or email privacy@echoshowremote.com

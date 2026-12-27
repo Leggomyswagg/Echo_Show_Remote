@@ -11,10 +11,10 @@
     "Echo Show", "Alexa remote", "smart display", "echo remote", "Alexa commands",
     "Fire TV", "smart home", "macros"
   ],
-  "privacyPolicyUrl": "https://echoshow.remote/privacy",
-  "supportUrl": "https://echoshow.remote/support",
-  "marketingUrl": "https://echoshow.remote",
-  "domain": "EchoShow.Remote",
+  "privacyPolicyUrl": "https://echoshowremote.com/privacy",
+  "supportUrl": "https://echoshowremote.com/support",
+  "marketingUrl": "https://echoshowremote.com",
+  "domain": "echoshowremote.com",
   "appleAppStore": {
     "primaryCategory": "Utilities",
     "secondaryCategory": "Entertainment",

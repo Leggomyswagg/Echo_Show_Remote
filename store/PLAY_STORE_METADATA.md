@@ -7,10 +7,10 @@
 - **Category:** Tools
 - **Content rating:** Everyone
 - **Feature graphic:** `store/feature-graphic.png` (1024×500)
-- **Website:** https://echoshow.remote
-- **Privacy policy:** https://echoshow.remote/privacy
-- **Support:** https://echoshow.remote/support
-- **Display domain:** EchoShow.Remote
+- **Website:** https://echoshowremote.com
+- **Privacy policy:** https://echoshowremote.com/privacy
+- **Support:** https://echoshowremote.com/support
+- **Display domain:** echoshowremote.com
 
 ## Full description
 
