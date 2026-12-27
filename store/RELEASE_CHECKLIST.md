@@ -6,9 +6,9 @@
 - [ ] Google Play Console account is active
 - [ ] Bundle ID `com.echoshow.remote` is registered in App Store Connect
 - [ ] Android package `com.echoshow.remote` is registered in Play Console
-- [ ] Privacy policy is hosted at https://echoshow.remote/privacy
-- [ ] Support URL is public at https://echoshow.remote/support
-- [ ] App Store Connect and Play Console accept a live public URL; `.remote` is not a standard public ICANN TLD, so confirm the listing URL resolves before submission
+- [ ] Privacy policy is hosted at https://echoshowremote.com/privacy
+- [ ] Support URL is public at https://echoshowremote.com/support
+- [ ] App Store Connect and Play Console accept a live public URL; confirm https://echoshowremote.com resolves before submission
 - [ ] Replace EAS submit placeholders in `eas.json`
 - [ ] Create an Expo/EAS project and add the real project ID if prompted
 - [ ] Do not commit Amazon cookies, relay tokens, or store credentials

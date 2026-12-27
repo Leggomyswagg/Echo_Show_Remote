@@ -58,8 +58,8 @@ async function main() {
 
   console.log('\n✓ Icons written to public/. Ready for Alexa Skill submission.');
   console.log('  Referenced in alexa-skill/skill-package/skill.json as:');
-  console.log('    smallIconUri: https://echoshow.remote/skill-icon-108.png');
-  console.log('    largeIconUri: https://echoshow.remote/skill-icon-512.png');
+  console.log('    smallIconUri: https://echoshowremote.com/skill-icon-108.png');
+  console.log('    largeIconUri: https://echoshowremote.com/skill-icon-512.png');
 }
 
 async function resizeSource(sharp, source) {

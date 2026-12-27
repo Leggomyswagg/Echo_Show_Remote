@@ -23,4 +23,4 @@ Echo Show Remote includes Demo Mode, so you can try the remote without hardware.
 
 ## Contact
 
-https://echoshow.remote/support
+https://echoshowremote.com/support
