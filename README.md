@@ -40,6 +40,10 @@ npm test
 npm run build:web
 ```
 
+## Store builds
+
+App Store and Play Store metadata, privacy copy, and the EAS submission checklist live in [`store/`](store/RELEASE_CHECKLIST.md). Native store builds still need your Apple Developer and Google Play accounts.
+
 ## Live Echo control
 
 Amazon does not provide a public API for treating a consumer Echo Show as a TV remote. Live control uses a trusted relay running `alexa-remote2`.

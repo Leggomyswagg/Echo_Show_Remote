@@ -5,7 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { Colors } from '../../utils/colors';
 
 export function CommandFeedback() {
-  const { lastResult, settings, demoState } = useApp();
+  const { lastResult } = useApp();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -17,16 +17,6 @@ export function CommandFeedback() {
 
   return (
     <View pointerEvents="none" style={styles.wrap}>
-      {settings.backendMode === 'demo' && (
-        <View style={styles.demoBanner}>
-          <MaterialCommunityIcons name="flask-outline" size={14} color={Colors.amazonDark} />
-          <Text style={styles.demoText}>
-            Demo Echo Show
-            {demoState ? ` · ${demoState.screen} · Vol ${demoState.muted ? 0 : demoState.volume}%` : ''}
-            {demoState?.playing ? ' · Playing' : ''}
-          </Text>
-        </View>
-      )}
       {visible && lastResult && (
         <View style={[styles.toast, lastResult.success ? styles.toastOk : styles.toastErr]}>
           <MaterialCommunityIcons
@@ -52,21 +42,6 @@ const styles = StyleSheet.create({
     gap: 8,
     zIndex: 50,
   },
-  demoBanner: {
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.alexaBlue,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  demoText: {
-    color: Colors.amazonDark,
-    fontSize: 11,
-    fontWeight: '800',
-  },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -77,12 +52,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   toastOk: {
-    backgroundColor: 'rgba(29, 185, 84, 0.16)',
-    borderColor: 'rgba(29, 185, 84, 0.4)',
+    backgroundColor: 'rgba(14, 22, 38, 0.94)',
+    borderColor: 'rgba(34, 211, 238, 0.35)',
   },
   toastErr: {
-    backgroundColor: 'rgba(232, 39, 44, 0.16)',
-    borderColor: 'rgba(232, 39, 44, 0.4)',
+    backgroundColor: 'rgba(14, 22, 38, 0.94)',
+    borderColor: 'rgba(251, 113, 133, 0.4)',
   },
   toastText: {
     flex: 1,

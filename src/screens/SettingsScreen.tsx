@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TextInput, Switch, TouchableOpacity,
-  Alert, Platform, SafeAreaView, StatusBar, ActivityIndicator,
+  Alert, Platform, SafeAreaView, StatusBar, ActivityIndicator, Linking,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -104,6 +104,12 @@ export function SettingsScreen() {
           </SectionCard>
           <SectionCard title="Preferences" icon="tune"><Row label="Kid Mode"><Switch value={kidModeActive} onValueChange={v => openPremiumFeature(() => setKidMode(v))} /></Row><Row label="Accessibility Mode"><Switch value={accessibilityMode} onValueChange={v => openPremiumFeature(() => setAccessibilityMode(v))} /></Row><Text style={styles.hint}>Accessibility and family controls are available with Premium.</Text>{pinMode === null ? <TouchableOpacity style={styles.secondaryBtn} onPress={() => openPremiumFeature(() => setPinMode(parentalPin ? 'remove' : 'set'))}><Text style={styles.secondaryBtnText}>{parentalPin ? 'Remove Parental PIN' : 'Set Parental PIN'}</Text></TouchableOpacity> : <><TextInput value={pinInput} onChangeText={setPinInput} style={styles.input} placeholder="4+ digit PIN" placeholderTextColor={Colors.gray} keyboardType="number-pad" secureTextEntry /><TouchableOpacity style={styles.primaryBtn} onPress={pinMode === 'set' ? handleSetPin : handleRemovePin}><Text style={styles.primaryBtnText}>{pinMode === 'set' ? 'Save PIN' : 'Confirm PIN Removal'}</Text></TouchableOpacity></>}</SectionCard>
           <SectionCard title="Privacy & Data" icon="shield-lock"><TouchableOpacity style={styles.secondaryBtn} onPress={handleClearHistory} disabled={historyClearing}>{historyClearing ? <ActivityIndicator size="small" color={Colors.white} /> : <Text style={styles.secondaryBtnText}>Clear Command History</Text>}</TouchableOpacity></SectionCard>
+          <SectionCard title="About & Legal" icon="information-outline">
+            <Text style={styles.hint}>Echo Show Remote 1.1.0 · Demo Mode works without hardware or an account.</Text>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/privacy' : 'https://echo-show-remote.vercel.app/privacy')}><Text style={styles.secondaryBtnText}>Privacy Policy</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/terms' : 'https://echo-show-remote.vercel.app/terms')}><Text style={styles.secondaryBtnText}>Terms of Use</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL('https://github.com/Leggomyswagg/Echo_Show_Remote/issues')}><Text style={styles.secondaryBtnText}>Support</Text></TouchableOpacity>
+          </SectionCard>
           <View style={{ height: 80 }} />
         </ScrollView>
       </SafeAreaView>

@@ -25,6 +25,8 @@ interface AppContextValue {
   refreshHistory: () => Promise<void>;
   lastResult: CommandResult | null;
   demoState: DemoDeviceState | null;
+  volumeLevel: number;
+  muted: boolean;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -32,9 +34,9 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>({
     backgroundType: 'default',
-    backgroundColor: '#131921',
+    backgroundColor: '#070B14',
     backgroundImage: null,
-    backgroundGradient: ['#131921', '#1A2535'],
+    backgroundGradient: ['#070B14', '#0E1626'],
     deviceIp: '192.168.1.100',
     devicePort: '8080',
     echoGeneration: 'show10',
@@ -47,6 +49,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [relayToken, setRelayToken] = useState<string | null>(null);
   const [lastResult, setLastResult] = useState<CommandResult | null>(null);
   const [demoState, setDemoState] = useState<DemoDeviceState | null>(demoDevice.getState());
+  const [volumeLevel, setVolumeLevel] = useState(42);
+  const [muted, setMuted] = useState(false);
   const settingsRef = useRef(settings);
   const tokenRef = useRef<string | null>(null);
   const [client, setClient] = useState<EchoControlClient>(
@@ -125,7 +129,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   ): Promise<CommandResult> => {
     const result = await clientRef.current.sendCommand(cmd, payload);
     setLastResult(result);
-    if (result.success) setIsConnected(true);
+    if (result.success) {
+      setIsConnected(true);
+      if (cmd === 'volume_up') setVolumeLevel(v => Math.min(100, v + 10));
+      if (cmd === 'volume_down') setVolumeLevel(v => Math.max(0, v - 10));
+      if (cmd === 'set_volume' && typeof payload?.level === 'number') {
+        setVolumeLevel(Math.max(0, Math.min(100, Math.round(payload.level))));
+      }
+      if (cmd === 'mute') setMuted(m => !m);
+      if (cmd === 'volume_up' || cmd === 'set_volume') setMuted(false);
+    }
     else if (/unreachable|timeout|not configured|not reachable/i.test(result.message ?? '')) {
       setIsConnected(false);
     }
@@ -164,6 +177,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       refreshHistory,
       lastResult,
       demoState,
+      volumeLevel: demoState ? (demoState.muted ? 0 : demoState.volume) : (muted ? 0 : volumeLevel),
+      muted: demoState ? demoState.muted : muted,
     }}>
       {children}
     </AppContext.Provider>

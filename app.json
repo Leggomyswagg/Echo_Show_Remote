@@ -2,7 +2,7 @@
   "expo": {
     "name": "Echo Show Remote",
     "slug": "echo-show-remote",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -10,17 +10,20 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#131921"
+      "backgroundColor": "#090E1A"
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.echoshow.remote",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Choose a custom background image for your remote.",
-        "NSMicrophoneUsageDescription": "Used for Alexa voice commands.",
+        "NSMicrophoneUsageDescription": "Used only if you enable optional voice features. Text commands do not require the microphone.",
+        "NSLocalNetworkUsageDescription": "Echo Show Remote uses the local network to find and control your Echo relay on the same Wi-Fi.",
+        "NSBonjourServices": ["_http._tcp"],
         "UIBackgroundModes": ["fetch"],
+        "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
         }
@@ -41,10 +44,10 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#131921"
+        "backgroundColor": "#090E1A"
       },
       "package": "com.echoshow.remote",
-      "versionCode": 2,
+      "versionCode": 3,
       "compileSdkVersion": 34,
       "targetSdkVersion": 34,
       "minSdkVersion": 24,
@@ -53,19 +56,22 @@
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.ACCESS_WIFI_STATE",
         "android.permission.VIBRATE",
-        "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.WAKE_LOCK"
       ],
       "allowBackup": false,
       "googleServicesFile": "./google-services.json"
     },
+    "androidStatusBar": {
+      "barStyle": "light-content",
+      "backgroundColor": "#090E1A"
+    },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
-      "themeColor": "#131921",
-      "backgroundColor": "#131921"
+      "themeColor": "#090E1A",
+      "backgroundColor": "#090E1A"
     },
     "plugins": [
       "expo-screen-orientation",
@@ -78,7 +84,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#131921",
+          "backgroundColor": "#090E1A",
           "image": "./assets/splash.png",
           "imageWidth": 200
         }

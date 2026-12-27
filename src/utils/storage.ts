@@ -40,9 +40,9 @@ function parseBackendMode(value: string | null): BackendMode {
 
 const DEFAULT_SETTINGS: AppSettings = {
   backgroundType: 'default',
-  backgroundColor: '#131921',
+  backgroundColor: '#070B14',
   backgroundImage: null,
-  backgroundGradient: ['#131921', '#1A2535'],
+  backgroundGradient: ['#070B14', '#0E1626'],
   deviceIp: '192.168.1.100',
   devicePort: '8080',
   echoGeneration: 'show10',
