@@ -13,21 +13,27 @@ import { useOrientation } from '../hooks/useOrientation';
 import { BackgroundView } from '../components/common/BackgroundView';
 import { DPad } from '../components/remote/DPad';
 import { MediaControls } from '../components/remote/MediaControls';
-import { VolumeControls } from '../components/remote/VolumeControls';
+import { VolumeDeck } from '../components/remote/VolumeDeck';
 import { ActionButtons, TopControls } from '../components/remote/ActionButtons';
-import { AlexaButton } from '../components/remote/AlexaButton';
 import { SmartAppRow } from '../components/remote/SmartAppRow';
 import { FullKeyboard } from '../components/keyboard/FullKeyboard';
 import { AlexaCommandModal } from '../components/alexa/AlexaCommandModal';
+import { AlexaQuickComposer } from '../components/alexa/AlexaQuickComposer';
 import { DeviceDiscoveryModal } from '../components/common/DeviceDiscoveryModal';
-import { ConnectionBadge, GenerationBadge } from '../components/common/ConnectionBadge';
+import { GenerationBadge } from '../components/common/ConnectionBadge';
 import { NowPlayingScreen } from './NowPlayingScreen';
 import { useApp } from '../context/AppContext';
 import { Colors } from '../utils/colors';
 
+const MODE_LABEL = {
+  demo: 'Demo',
+  local: 'Local Relay',
+  skill: 'Cloud Relay',
+} as const;
+
 export function RemoteScreen() {
   const orientation = useOrientation();
-  const { isConnected } = useApp();
+  const { isConnected, sendAlexaText, settings, demoState } = useApp();
   const isLandscape = orientation === 'landscape';
   const [alexaModalVisible, setAlexaModalVisible] = useState(false);
   const [connectModalVisible, setConnectModalVisible] = useState(false);
@@ -42,37 +48,33 @@ export function RemoteScreen() {
     <BackgroundView style={styles.bg}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <SafeAreaView style={styles.safe}>
-
-        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={styles.headerTitle}>Echo Show</Text>
-            <GenerationBadge />
+            <Text style={styles.headerEyebrow}>Echo Show Remote</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.headerTitle}>Living Room</Text>
+              <GenerationBadge />
+            </View>
+            <Text style={styles.headerSub}>
+              {demoState ? `${demoState.screen}${demoState.playing ? ' · Playing' : ''}` : 'Ready for commands'}
+            </Text>
           </View>
           <View style={styles.headerRight}>
-            <TouchableOpacity onPress={() => setNowPlayingVisible(true)} style={styles.connectBtn} activeOpacity={0.8}>
-              <MaterialCommunityIcons name="music-note" size={15} color={Colors.alexaBlue} />
-              <Text style={[styles.connectBtnText, { color: Colors.alexaBlue }]}>Now Playing</Text>
+            <TouchableOpacity onPress={() => setNowPlayingVisible(true)} style={styles.iconBtn} activeOpacity={0.8}>
+              <MaterialCommunityIcons name="music-note" size={18} color={Colors.alexaBlue} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={openConnect} style={[styles.connectBtn, { marginLeft: 6 }]} activeOpacity={0.8}>
-              <MaterialCommunityIcons
-                name={isConnected ? 'wifi-check' : 'wifi-alert'}
-                size={16}
-                color={isConnected ? Colors.green : Colors.amazonOrange}
-              />
-              <Text style={[styles.connectBtnText, { color: isConnected ? Colors.green : Colors.amazonOrange }]}>
-                {isConnected ? 'Connected' : 'Connect'}
-              </Text>
+            <TouchableOpacity onPress={openConnect} style={styles.modePill} activeOpacity={0.8}>
+              <View style={[styles.dot, { backgroundColor: isConnected ? Colors.green : Colors.amazonOrange }]} />
+              <Text style={styles.modeText}>{MODE_LABEL[settings.backendMode]}</Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {isLandscape ? (
-          <LandscapeLayout onAlexaPress={openAlexa} />
+          <LandscapeLayout onAlexaPress={openAlexa} onKeyboardEnter={sendAlexaText} />
         ) : (
           <PortraitLayout onAlexaPress={openAlexa} />
         )}
-
       </SafeAreaView>
 
       <AlexaCommandModal visible={alexaModalVisible} onClose={closeAlexa} />
@@ -82,43 +84,30 @@ export function RemoteScreen() {
   );
 }
 
-/* ─── Portrait Layout ─────────────────────────────────── */
 function PortraitLayout({ onAlexaPress }: { onAlexaPress: () => void }) {
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.portraitContent}
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Top system controls */}
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.portraitContent} showsVerticalScrollIndicator={false}>
       <Section>
         <TopControls />
       </Section>
 
-      {/* D-Pad + Volume side-by-side */}
       <View style={styles.centerRow}>
-        <DPad size={180} />
-        <VolumeControls />
+        <DPad size={188} />
       </View>
 
-      {/* Navigation actions */}
+      <VolumeDeck />
+
+      <View style={styles.deck}>
+        <Text style={styles.sectionLabel}>Playback</Text>
+        <MediaControls />
+      </View>
+
       <Section>
         <ActionButtons />
       </Section>
 
-      {/* Media controls */}
-      <Section label="Playback">
-        <MediaControls />
-      </Section>
+      <AlexaQuickComposer onOpenFull={onAlexaPress} />
 
-      {/* Alexa button — center hero */}
-      <Section label="Alexa">
-        <View style={styles.alexaSection}>
-          <AlexaButton onPress={onAlexaPress} />
-        </View>
-      </Section>
-
-      {/* Smart apps */}
       <Section label="Apps & Shortcuts">
         <SmartAppRow />
       </Section>
@@ -128,43 +117,37 @@ function PortraitLayout({ onAlexaPress }: { onAlexaPress: () => void }) {
   );
 }
 
-/* ─── Landscape Layout ────────────────────────────────── */
-function LandscapeLayout({ onAlexaPress }: { onAlexaPress: () => void }) {
+function LandscapeLayout({
+  onAlexaPress,
+  onKeyboardEnter,
+}: {
+  onAlexaPress: () => void;
+  onKeyboardEnter: (text: string) => void;
+}) {
   return (
     <View style={styles.landscapeWrapper}>
-      {/* Left column: mini remote */}
       <View style={styles.landscapeLeft}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.landscapeLeftContent}>
           <TopControls compact />
-          <View style={{ height: 10 }} />
           <View style={styles.centerRow}>
             <DPad size={130} compact />
-            <VolumeControls compact />
           </View>
-          <View style={{ height: 10 }} />
+          <VolumeDeck compact />
           <ActionButtons compact />
-          <View style={{ height: 10 }} />
           <MediaControls compact />
-          <View style={{ height: 10 }} />
-          <AlexaButton onPress={onAlexaPress} compact style={styles.compactAlexa} />
-          <View style={{ height: 10 }} />
+          <AlexaQuickComposer onOpenFull={onAlexaPress} />
           <SmartAppRow compact />
         </ScrollView>
       </View>
-
-      {/* Divider */}
       <View style={styles.divider} />
-
-      {/* Right column: keyboard */}
       <View style={styles.landscapeRight}>
         <Text style={styles.keyboardLabel}>Keyboard</Text>
-        <FullKeyboard compact />
+        <FullKeyboard compact onEnter={onKeyboardEnter} />
       </View>
     </View>
   );
 }
 
-/* ─── Helper ──────────────────────────────────────────── */
 function Section({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
     <View style={styles.section}>
@@ -179,108 +162,98 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 12,
+    gap: 12,
   },
-  headerLeft: {
+  headerLeft: { flex: 1, gap: 4 },
+  headerEyebrow: {
+    color: Colors.alexaBlue,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerTitle: {
+    color: Colors.white,
+    fontSize: 24,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  headerSub: { color: Colors.gray, fontSize: 13, fontWeight: '600' },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.glass,
+    borderWidth: 1,
+    borderColor: Colors.hairline,
+  },
+  modePill: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    color: Colors.white,
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  connectBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.amazonNavy,
+    backgroundColor: Colors.glass,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.hairline,
   },
-  connectBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
+  modeText: { color: Colors.white, fontSize: 12, fontWeight: '800' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   scroll: { flex: 1 },
   portraitContent: {
     paddingHorizontal: 16,
-    paddingBottom: 20,
-    gap: 12,
+    paddingBottom: 28,
+    gap: 14,
     alignItems: 'center',
   },
   centerRow: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 20,
     justifyContent: 'center',
     paddingVertical: 4,
   },
-  section: {
+  deck: {
     width: '100%',
+    backgroundColor: Colors.glass,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.hairline,
+    paddingVertical: 16,
+    paddingHorizontal: 12,
+    gap: 12,
     alignItems: 'center',
-    gap: 8,
   },
+  section: { width: '100%', alignItems: 'center', gap: 8 },
   sectionLabel: {
     color: Colors.gray,
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 1,
     alignSelf: 'flex-start',
     paddingLeft: 4,
   },
-  alexaSection: {
-    paddingVertical: 10,
-  },
-  bottomPad: { height: 20 },
-
-  // Landscape
-  landscapeWrapper: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingHorizontal: 8,
-  },
-  landscapeLeft: {
-    width: '42%',
-  },
-  landscapeLeftContent: {
-    alignItems: 'center',
-    paddingHorizontal: 4,
-    paddingBottom: 20,
-  },
-  divider: {
-    width: 1,
-    backgroundColor: Colors.border,
-    marginHorizontal: 10,
-    opacity: 0.5,
-  },
-  landscapeRight: {
-    flex: 1,
-    paddingTop: 4,
-    paddingLeft: 8,
-  },
+  bottomPad: { height: 24 },
+  landscapeWrapper: { flex: 1, flexDirection: 'row', paddingHorizontal: 10 },
+  landscapeLeft: { width: '44%' },
+  landscapeLeftContent: { alignItems: 'center', paddingHorizontal: 4, paddingBottom: 20, gap: 10 },
+  divider: { width: 1, backgroundColor: Colors.hairline, marginHorizontal: 10 },
+  landscapeRight: { flex: 1, paddingTop: 4, paddingLeft: 8 },
   keyboardLabel: {
     color: Colors.gray,
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 10,
-  },
-  compactAlexa: {
-    paddingVertical: 4,
   },
 });

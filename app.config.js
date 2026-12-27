@@ -2,7 +2,12 @@
 // The Android widget and Google services configuration are intentionally
 // omitted from the web config so Expo can build cleanly on Vercel/CI.
 
+const fs = require('fs');
+const path = require('path');
+
 const isWeb = process.env.EXPO_PLATFORM === 'web' || process.env.VERCEL === '1';
+const googleServicesPath = path.join(__dirname, 'google-services.json');
+const hasGoogleServices = fs.existsSync(googleServicesPath);
 
 /** @type {import('expo/config').ExpoConfig} */
 module.exports = ({ config }) => {
@@ -28,7 +33,7 @@ module.exports = ({ config }) => {
   const android = config.android
     ? {
         ...config.android,
-        ...(isWeb ? { googleServicesFile: undefined } : {}),
+        ...((isWeb || !hasGoogleServices) ? { googleServicesFile: undefined } : {}),
       }
     : config.android;
 

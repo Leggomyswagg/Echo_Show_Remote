@@ -25,14 +25,14 @@ export interface AppTheme {
 
 export const THEMES: Record<string, AppTheme> = {
   default: {
-    id: 'default', name: 'Amazon Dark', premium: false,
-    preview: ['#131921', '#232F3E'],
+    id: 'default', name: 'Midnight Glass', premium: false,
+    preview: ['#070B14', '#0E1626'],
     colors: {
-      bg: '#131921', bgGradient: ['#131921', '#1A2535'], primary: '#232F3E',
-      accent: '#FF9900', alexa: '#00CAFF', buttonBg: '#2D3B4E',
-      buttonPressed: '#3D4F63', border: '#3A4A5C', text: '#FFFFFF',
-      subtext: '#CCCCCC', gray: '#888888', card: '#1E2D3D',
-      tabBar: '#232F3E', orange: '#FF9900', green: '#1DB954', red: '#E8272C',
+      bg: '#070B14', bgGradient: ['#070B14', '#0E1626'], primary: '#0E1626',
+      accent: '#38BDF8', alexa: '#22D3EE', buttonBg: '#162238',
+      buttonPressed: '#1E2D48', border: '#1E293B', text: '#F8FAFC',
+      subtext: '#CBD5E1', gray: '#94A3B8', card: '#0E1626',
+      tabBar: '#090E1A', orange: '#38BDF8', green: '#34D399', red: '#FB7185',
     },
   },
   alexa_blue: {

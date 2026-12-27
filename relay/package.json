@@ -7,6 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.js",
+    "demo": "node demo-server.js",
     "setup:alexa": "node setup.js"
   },
   "dependencies": {

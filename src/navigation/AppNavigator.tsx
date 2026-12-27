@@ -29,10 +29,10 @@ const NAV_THEME = {
 
 const TABS = [
   { name: 'Remote', component: RemoteScreen, icon: 'remote', iconOff: 'remote-off', color: Colors.alexaBlue },
-  { name: 'Fire TV', component: FireTVScreen, icon: 'television-play', iconOff: 'television', color: '#AA44FF' },
-  { name: 'Smart Home', component: SmartHomeScreen, icon: 'home-automation', iconOff: 'home-outline', color: '#00E676' },
-  { name: 'Macros', component: MacrosScreen, icon: 'lightning-bolt', iconOff: 'lightning-bolt-outline', color: '#FFB300' },
-  { name: 'Settings', component: SettingsScreen, icon: 'cog', iconOff: 'cog-outline', color: Colors.gray },
+  { name: 'Fire TV', component: FireTVScreen, icon: 'television-play', iconOff: 'television', color: Colors.alexaBlue },
+  { name: 'Smart Home', component: SmartHomeScreen, icon: 'home-automation', iconOff: 'home-outline', color: Colors.alexaBlue },
+  { name: 'Macros', component: MacrosScreen, icon: 'lightning-bolt', iconOff: 'lightning-bolt-outline', color: Colors.alexaBlue },
+  { name: 'Settings', component: SettingsScreen, icon: 'cog', iconOff: 'cog-outline', color: Colors.alexaBlue },
 ];
 
 export function AppNavigator() {
@@ -74,12 +74,12 @@ export function AppNavigator() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: Colors.amazonNavy,
-    borderTopColor: Colors.border,
+    backgroundColor: '#090E1A',
+    borderTopColor: Colors.hairline,
     borderTopWidth: 1,
-    height: Platform.OS === 'ios' ? (isTablet ? 80 : 85) : 62,
-    paddingBottom: Platform.OS === 'ios' ? (isTablet ? 16 : 28) : 8,
-    paddingTop: 6,
+    height: Platform.OS === 'ios' ? (isTablet ? 84 : 88) : 68,
+    paddingBottom: Platform.OS === 'ios' ? (isTablet ? 16 : 28) : 10,
+    paddingTop: 8,
     elevation: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -2 },

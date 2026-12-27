@@ -15,6 +15,7 @@ import { usePremium } from '../context/PremiumContext';
 import { Storage } from '../utils/storage';
 import { isTablet } from '../utils/responsive';
 import { PRICING } from '../utils/premiumFeatures';
+import { PRIVACY_URL, SITE_DOMAIN, SUPPORT_URL, TERMS_URL } from '../utils/site';
 
 const GENERATIONS = [
   { id: 'show5', label: 'Echo Show 5', desc: '5.5" • 3rd Gen', color: Colors.echoGenerations.show5 },
@@ -28,12 +29,9 @@ const BG_PRESETS: [string, string][] = [
   ['#1B2631', '#2E4053'], ['#0B3D2E', '#1E8449'], ['#2D1B69', '#11998E'], ['#1C1C1C', '#3D3D3D'],
 ];
 const SOLID_COLORS = ['#131921', '#1A1A2E', '#16213E', '#0F3460', '#1B1B2F', '#162447', '#1F4068', '#1B262C'];
-const AMAZON_DEALS_URL = 'https://www.amazon.com/deals?tag=echoremote-20';
-const AMAZON_ECHO_URL = 'https://www.amazon.com/s?k=amazon+echo&tag=echoremote-20';
-
 export function SettingsScreen() {
   const { settings, updateSettings, relayToken, updateRelayToken, isConnected, checkConnection } = useApp();
-  const { isPremium, restore, parentalPin, setParentalPin, kidModeActive, setKidMode, accessibilityMode, setAccessibilityMode, sleepSchedule, setSleepSchedule } = usePremium();
+  const { isPremium, parentalPin, setParentalPin, kidModeActive, setKidMode, accessibilityMode, setAccessibilityMode } = usePremium();
   const [ip, setIp] = useState(settings.deviceIp);
   const [port, setPort] = useState(settings.devicePort);
   const [testing, setTesting] = useState(false);
@@ -87,11 +85,15 @@ export function SettingsScreen() {
             {connectionError && <Text style={[styles.hint, { color: Colors.red }]}>{connectionError}</Text>}
             <View style={styles.connectionStatus}><View style={[styles.dot, { backgroundColor: isConnected ? Colors.green : Colors.red }]} /><Text style={[styles.statusText, { color: isConnected ? Colors.green : Colors.red }]}>{isConnected ? 'Connected' : 'Not connected'}</Text></View>
             <TouchableOpacity style={styles.primaryBtn} onPress={handleSaveConnection} disabled={testing}>{testing ? <ActivityIndicator size="small" color={Colors.amazonDark} /> : <Text style={styles.primaryBtnText}>Save & Test Connection</Text>}</TouchableOpacity>
-            <Text style={styles.hint}>For direct local control, install the companion server on a device on your local network.</Text>
+            <Text style={styles.hint}>{settings.backendMode === 'demo' ? 'Demo mode does not need a relay. Switch to Local Relay after the companion server is running on your network.' : 'For direct local control, install the companion server on a device on your local network. For the included demo relay, use 127.0.0.1, port 8080, and token demo-token.'}</Text>
           </SectionCard>
           <SectionCard title="Control Mode" icon="cloud">
-            <Text style={styles.hint}>Local Relay uses a trusted server on your network. Cloud Relay uses the configured API gateway. Both require your relay token; Alexa Skill pairing is no longer used for device control.</Text>
-            <View style={styles.modeSwitch}><TouchableOpacity onPress={() => updateSettings({ backendMode: 'skill' })} style={[styles.modeChip, settings.backendMode === 'skill' && styles.modeChipActive]}><MaterialCommunityIcons name="cloud" size={14} color={settings.backendMode === 'skill' ? Colors.amazonDark : Colors.gray} /><Text style={[styles.modeChipText, settings.backendMode === 'skill' && styles.modeChipTextActive]}>Cloud Relay</Text></TouchableOpacity><TouchableOpacity onPress={() => updateSettings({ backendMode: 'local' })} style={[styles.modeChip, settings.backendMode === 'local' && styles.modeChipActive]}><MaterialCommunityIcons name="lan" size={14} color={settings.backendMode === 'local' ? Colors.amazonDark : Colors.gray} /><Text style={[styles.modeChipText, settings.backendMode === 'local' && styles.modeChipTextActive]}>Local Relay</Text></TouchableOpacity></View>
+            <Text style={styles.hint}>Demo runs a simulated Echo Show in this app so every control works immediately. Local Relay uses a trusted server on your network. Cloud Relay uses the configured API gateway. Live modes require your relay token; Alexa Skill pairing is no longer used for device control.</Text>
+            <View style={styles.modeSwitch}>
+              <TouchableOpacity onPress={() => updateSettings({ backendMode: 'demo' })} style={[styles.modeChip, settings.backendMode === 'demo' && styles.modeChipActive]}><MaterialCommunityIcons name="flask-outline" size={14} color={settings.backendMode === 'demo' ? Colors.amazonDark : Colors.gray} /><Text style={[styles.modeChipText, settings.backendMode === 'demo' && styles.modeChipTextActive]}>Demo</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => updateSettings({ backendMode: 'skill' })} style={[styles.modeChip, settings.backendMode === 'skill' && styles.modeChipActive]}><MaterialCommunityIcons name="cloud" size={14} color={settings.backendMode === 'skill' ? Colors.amazonDark : Colors.gray} /><Text style={[styles.modeChipText, settings.backendMode === 'skill' && styles.modeChipTextActive]}>Cloud Relay</Text></TouchableOpacity>
+              <TouchableOpacity onPress={() => updateSettings({ backendMode: 'local' })} style={[styles.modeChip, settings.backendMode === 'local' && styles.modeChipActive]}><MaterialCommunityIcons name="lan" size={14} color={settings.backendMode === 'local' ? Colors.amazonDark : Colors.gray} /><Text style={[styles.modeChipText, settings.backendMode === 'local' && styles.modeChipTextActive]}>Local Relay</Text></TouchableOpacity>
+            </View>
           </SectionCard>
           <SectionCard title="App Theme" icon="palette"><ThemeSelector />{!isPremium && <TouchableOpacity onPress={() => setGateVisible(true)} style={styles.unlockHint}><MaterialCommunityIcons name="lock" size={13} color="#AA44FF" /><Text style={styles.unlockHintText}>Upgrade to unlock 7 premium themes</Text></TouchableOpacity>}</SectionCard>
           <SectionCard title="Echo Show Model" icon="tablet"><View style={styles.genGrid}>{GENERATIONS.map(gen => <TouchableOpacity key={gen.id} onPress={() => updateSettings({ echoGeneration: gen.id })} style={[styles.genCard, settings.echoGeneration === gen.id && { borderColor: gen.color, backgroundColor: `${gen.color}22` }]}><MaterialCommunityIcons name="tablet" size={24} color={gen.color} /><Text style={[styles.genLabel, { color: settings.echoGeneration === gen.id ? gen.color : Colors.white }]}>{gen.label}</Text><Text style={styles.genDesc}>{gen.desc}</Text>{settings.echoGeneration === gen.id && <MaterialCommunityIcons name="check-circle" size={14} color={gen.color} style={styles.checkIcon} />}</TouchableOpacity>)}</View></SectionCard>
@@ -101,8 +103,14 @@ export function SettingsScreen() {
             {settings.backgroundType === 'color' && <View><Text style={styles.subLabel}>Select color</Text><View style={styles.colorGrid}>{SOLID_COLORS.map(color => <TouchableOpacity key={color} onPress={() => updateSettings({ backgroundColor: color })} style={[styles.colorSwatch, { backgroundColor: color }]}>{settings.backgroundColor === color && <MaterialCommunityIcons name="check" size={18} color="#fff" />}</TouchableOpacity>)}</View></View>}
             {settings.backgroundType === 'image' && <View style={styles.imagePickerSection}>{settings.backgroundImage && <View style={styles.imagePicked}><MaterialCommunityIcons name="image" size={28} color={Colors.green} /><Text style={styles.imagePickedText}>Custom image set</Text></View>}<TouchableOpacity style={styles.primaryBtn} onPress={handlePickImage}><MaterialCommunityIcons name="image-plus" size={18} color={Colors.amazonDark} /><Text style={styles.primaryBtnText}>{settings.backgroundImage ? 'Change Image' : 'Choose from Library'}</Text></TouchableOpacity></View>}
           </SectionCard>
-          <SectionCard title="Preferences" icon="tune"><Row label="Kid Mode"><Switch value={kidModeActive} onValueChange={v => openPremiumFeature(() => setKidMode(v))} /></Row><Row label="Accessibility Mode"><Switch value={accessibilityMode} onValueChange={v => openPremiumFeature(() => setAccessibilityMode(v))} /></Row><Text style={styles.hint}>Accessibility and family controls are available with Premium.</Text></SectionCard>
+          <SectionCard title="Preferences" icon="tune"><Row label="Kid Mode"><Switch value={kidModeActive} onValueChange={v => openPremiumFeature(() => setKidMode(v))} /></Row><Row label="Accessibility Mode"><Switch value={accessibilityMode} onValueChange={v => openPremiumFeature(() => setAccessibilityMode(v))} /></Row><Text style={styles.hint}>Accessibility and family controls are available with Premium.</Text>{pinMode === null ? <TouchableOpacity style={styles.secondaryBtn} onPress={() => openPremiumFeature(() => setPinMode(parentalPin ? 'remove' : 'set'))}><Text style={styles.secondaryBtnText}>{parentalPin ? 'Remove Parental PIN' : 'Set Parental PIN'}</Text></TouchableOpacity> : <><TextInput value={pinInput} onChangeText={setPinInput} style={styles.input} placeholder="4+ digit PIN" placeholderTextColor={Colors.gray} keyboardType="number-pad" secureTextEntry /><TouchableOpacity style={styles.primaryBtn} onPress={pinMode === 'set' ? handleSetPin : handleRemovePin}><Text style={styles.primaryBtnText}>{pinMode === 'set' ? 'Save PIN' : 'Confirm PIN Removal'}</Text></TouchableOpacity></>}</SectionCard>
           <SectionCard title="Privacy & Data" icon="shield-lock"><TouchableOpacity style={styles.secondaryBtn} onPress={handleClearHistory} disabled={historyClearing}>{historyClearing ? <ActivityIndicator size="small" color={Colors.white} /> : <Text style={styles.secondaryBtnText}>Clear Command History</Text>}</TouchableOpacity></SectionCard>
+          <SectionCard title="About & Legal" icon="information-outline">
+            <Text style={styles.hint}>Echo Show Remote 1.1.0 · {SITE_DOMAIN} · Demo Mode works without hardware or an account.</Text>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/privacy.html' : PRIVACY_URL)}><Text style={styles.secondaryBtnText}>Privacy Policy</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/terms.html' : TERMS_URL)}><Text style={styles.secondaryBtnText}>Terms of Use</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.secondaryBtn} onPress={() => Linking.openURL(Platform.OS === 'web' ? '/support.html' : SUPPORT_URL)}><Text style={styles.secondaryBtnText}>Support</Text></TouchableOpacity>
+          </SectionCard>
           <View style={{ height: 80 }} />
         </ScrollView>
       </SafeAreaView>

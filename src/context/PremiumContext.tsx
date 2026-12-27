@@ -6,6 +6,7 @@ import {
   PremiumStorage, purchaseLifetime, purchaseAnnual, purchaseMonthly, restorePurchases,
 } from '../utils/premiumFeatures';
 import { THEMES, AppTheme } from '../utils/themes';
+import { useApp } from './AppContext';
 
 const THEME_KEY = 'selected_theme_v1';
 const PIN_KEY = 'parental_pin_v1';
@@ -125,13 +126,17 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.setItem(SLEEP_KEY, JSON.stringify(s));
   }, []);
 
-  const currentTheme = isPremium && THEMES[selectedThemeId]
+  const { settings } = useApp();
+  const demoUnlock = settings.backendMode === 'demo';
+  const featuresUnlocked = isPremium || demoUnlock;
+
+  const currentTheme = featuresUnlocked && THEMES[selectedThemeId]
     ? THEMES[selectedThemeId]
     : THEMES['default'];
 
   return (
     <PremiumContext.Provider value={{
-      isPremium,
+      isPremium: featuresUnlocked,
       selectedThemeId: currentTheme.id,
       currentTheme,
       setTheme,

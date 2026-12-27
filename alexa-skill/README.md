@@ -35,8 +35,8 @@ ask deploy                                 # deploys skill + interaction model +
 ### 3. Enable Account Linking
 - Open the skill in the Alexa Developer Console → **Account Linking**
 - Enable it and use these values:
-  - **Authorization URI**: `https://echo-show-remote.vercel.app/api/alexa/link-account`
-  - **Access Token URI**: `https://echo-show-remote.vercel.app/api/alexa/link-account`
+  - **Authorization URI**: `https://echoshow.remote/api/alexa/link-account`
+  - **Access Token URI**: `https://echoshow.remote/api/alexa/link-account`
   - **Client ID**: `echo-remote-app` (or anything — set as `ECHO_REMOTE_CLIENT_ID` env var too)
   - **Client Secret**: any strong random string, set as `ECHO_REMOTE_CLIENT_SECRET`
   - **Client Authentication Scheme**: `HTTP Basic`
@@ -51,7 +51,7 @@ ask deploy                                 # deploys skill + interaction model +
 ### 5. Configure Skill Events
 - Skill Console → **Permissions → Skill Events**
 - Enable: `Skill Enabled`, `Skill Disabled`, `Skill Account Linked`
-- Endpoint: `https://echo-show-remote.vercel.app/api/alexa/skill-event`
+- Endpoint: `https://echoshow.remote/api/alexa/skill-event`
 
 ### 6. Vercel environment variables
 
@@ -67,7 +67,7 @@ ask deploy                                 # deploys skill + interaction model +
 
 | Variable | Value |
 |----------|-------|
-| `VERCEL_WEBHOOK_URL` | `https://echo-show-remote.vercel.app/api/alexa/skill-event` |
+| `VERCEL_WEBHOOK_URL` | `https://echoshow.remote/api/alexa/skill-event` |
 | `VERCEL_WEBHOOK_SECRET` | Same as `SKILL_WEBHOOK_SECRET` above |
 
 ### 8. Submit for Certification

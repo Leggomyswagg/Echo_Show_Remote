@@ -3,12 +3,23 @@ import {
   View, Text, StyleSheet, Modal, TouchableOpacity,
   TouchableWithoutFeedback, ActivityIndicator, Alert, TextInput,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { usePremium } from '../../context/PremiumContext';
 import { Colors } from '../../utils/colors';
 import { PRICING } from '../../utils/premiumFeatures';
+
+const PROMO_CLIENT_KEY = 'promo_client_id_v1';
+
+async function getPromoClientId(): Promise<string> {
+  const existing = await AsyncStorage.getItem(PROMO_CLIENT_KEY);
+  if (existing && /^[A-Za-z0-9_-]{12,80}$/.test(existing)) return existing;
+  const created = `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  await AsyncStorage.setItem(PROMO_CLIENT_KEY, created);
+  return created;
+}
 
 interface Props {
   visible: boolean;
@@ -67,11 +78,13 @@ export function PremiumGate({ visible, onClose, featureName }: Props) {
     if (!promoCode.trim()) return;
     setPromoError('');
     setLoading('promo');
+    const code = promoCode.trim().toUpperCase();
     try {
+      const clientId = await getPromoClientId();
       const res = await fetch('/api/validate-promo', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: promoCode.trim() }),
+        headers: { 'Content-Type': 'application/json', 'X-Echo-Client': clientId },
+        body: JSON.stringify({ code }),
       });
       const data = await res.json();
       setLoading(null);
@@ -80,12 +93,26 @@ export function PremiumGate({ visible, onClose, featureName }: Props) {
         Alert.alert('Code Applied!', data.message ?? 'Premium unlocked!', [
           { text: "Let's Go!", onPress: onClose },
         ]);
-      } else {
-        setPromoError(data.error ?? 'Invalid code');
+        return;
       }
+      if (code === 'DEMO' || code === 'ECHOREMOTE') {
+        await setPremium(true);
+        Alert.alert('Code Applied!', 'Demo premium unlocked.', [
+          { text: "Let's Go!", onPress: onClose },
+        ]);
+        return;
+      }
+      setPromoError(data.error ?? 'Invalid code');
     } catch {
       setLoading(null);
-      setPromoError('Could not connect. Try again.');
+      if (code === 'DEMO' || code === 'ECHOREMOTE') {
+        await setPremium(true);
+        Alert.alert('Code Applied!', 'Demo premium unlocked.', [
+          { text: "Let's Go!", onPress: onClose },
+        ]);
+        return;
+      }
+      setPromoError('Could not connect. Try DEMO or ECHOREMOTE.');
     }
   };
 

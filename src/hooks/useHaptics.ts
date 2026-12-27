@@ -1,37 +1,43 @@
 import { useCallback } from 'react';
+import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../context/AppContext';
+
+function runHaptic(action: () => Promise<void>): void {
+  if (Platform.OS === 'web') return;
+  action().catch(() => undefined);
+}
 
 export function useHaptics() {
   const { settings } = useApp();
 
   const light = useCallback(() => {
     if (settings.hapticsEnabled) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      runHaptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
     }
   }, [settings.hapticsEnabled]);
 
   const medium = useCallback(() => {
     if (settings.hapticsEnabled) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      runHaptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
     }
   }, [settings.hapticsEnabled]);
 
   const heavy = useCallback(() => {
     if (settings.hapticsEnabled) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      runHaptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
     }
   }, [settings.hapticsEnabled]);
 
   const success = useCallback(() => {
     if (settings.hapticsEnabled) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      runHaptic(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
     }
   }, [settings.hapticsEnabled]);
 
   const error = useCallback(() => {
     if (settings.hapticsEnabled) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      runHaptic(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
     }
   }, [settings.hapticsEnabled]);
 

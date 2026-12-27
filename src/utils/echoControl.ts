@@ -1,3 +1,5 @@
+import { demoDevice } from './demoDevice';
+
 export type EchoCommand =
   | 'power' | 'home' | 'back' | 'menu' | 'settings'
   | 'up' | 'down' | 'left' | 'right' | 'select'
@@ -15,7 +17,7 @@ export interface CommandResult {
   message?: string;
 }
 
-export type BackendMode = 'skill' | 'local';
+export type BackendMode = 'demo' | 'skill' | 'local';
 
 const ENV_CLOUD_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/$/, '') ?? '';
 const SUPPORTED_REMOTE_COMMANDS = new Set<EchoCommand>([
@@ -55,6 +57,9 @@ export class EchoControlClient {
   }
 
   async sendCommand(command: EchoCommand, payload?: Record<string, unknown>): Promise<CommandResult> {
+    if (this.mode === 'demo') {
+      return demoDevice.sendCommand(command, payload ?? {});
+    }
     if (!SUPPORTED_REMOTE_COMMANDS.has(command)) {
       return { success: false, message: `Unsupported command: ${getCommandLabel(command)}` };
     }
@@ -115,6 +120,7 @@ export class EchoControlClient {
   }
 
   async ping(): Promise<boolean> {
+    if (this.mode === 'demo') return true;
     if (this.mode === 'skill' && (!this.cloudUrl || !this.relayToken)) return false;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.mode === 'skill' ? 5000 : 2000);

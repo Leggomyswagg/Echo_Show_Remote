@@ -34,7 +34,7 @@ export function NowPlayingScreen({ asModal, visible, onClose }: NowPlayingProps 
 }
 
 function NowPlayingContent({ onClose }: { onClose?: () => void }) {
-  const { sendCommand, sendAlexaText, isConnected } = useApp();
+  const { sendCommand, sendAlexaText, isConnected, demoState } = useApp();
   const haptics = useHaptics();
   const [trackIdx, setTrackIdx] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -45,7 +45,16 @@ function NowPlayingContent({ onClose }: { onClose?: () => void }) {
   const spinAnim = useRef(new Animated.Value(0)).current;
   const spinRef = useRef<Animated.CompositeAnimation | null>(null);
 
-  const track = TRACKS[trackIdx % TRACKS.length];
+  const tracks = demoState?.tracks ?? TRACKS;
+  const track = tracks[trackIdx % tracks.length];
+
+  useEffect(() => {
+    if (!demoState) return;
+    setTrackIdx(demoState.trackIndex);
+    setPlaying(demoState.playing);
+    setProgress(demoState.progress);
+    setVolume(demoState.muted ? 0 : demoState.volume);
+  }, [demoState]);
 
   useEffect(() => {
     if (playing) {
@@ -65,7 +74,7 @@ function NowPlayingContent({ onClose }: { onClose?: () => void }) {
   }, [playing, spinAnim]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (demoState || !playing) return;
     const t = setInterval(() => {
       setProgress(p => {
         if (p >= track.duration) {
@@ -76,7 +85,7 @@ function NowPlayingContent({ onClose }: { onClose?: () => void }) {
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [playing, track.duration]);
+  }, [demoState, playing, track.duration]);
 
   const spin = spinAnim.interpolate({
     inputRange: [0, 1],
@@ -88,28 +97,32 @@ function NowPlayingContent({ onClose }: { onClose?: () => void }) {
 
   const togglePlay = async () => {
     haptics.medium();
-    setPlaying(p => !p);
+    if (!demoState) setPlaying(p => !p);
     await sendCommand('play_pause');
   };
 
   const next = async () => {
     haptics.light();
-    setTrackIdx(i => i + 1);
-    setProgress(0);
-    await sendCommand('fast_forward');
+    if (!demoState) {
+      setTrackIdx(i => i + 1);
+      setProgress(0);
+    }
+    await sendCommand('next');
   };
 
   const prev = async () => {
     haptics.light();
-    if (progress > 5) { setProgress(0); return; }
-    setTrackIdx(i => Math.max(0, i - 1));
-    setProgress(0);
-    await sendCommand('rewind');
+    if (!demoState) {
+      if (progress > 5) { setProgress(0); return; }
+      setTrackIdx(i => Math.max(0, i - 1));
+      setProgress(0);
+    }
+    await sendCommand('previous');
   };
 
   const adjustVolume = async (delta: number) => {
     haptics.light();
-    setVolume(v => Math.min(100, Math.max(0, v + delta)));
+    if (!demoState) setVolume(v => Math.min(100, Math.max(0, v + delta)));
     await sendCommand(delta > 0 ? 'volume_up' : 'volume_down');
   };
 
