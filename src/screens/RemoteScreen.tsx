@@ -27,7 +27,7 @@ import { Colors } from '../utils/colors';
 
 export function RemoteScreen() {
   const orientation = useOrientation();
-  const { isConnected } = useApp();
+  const { isConnected, sendAlexaText, settings } = useApp();
   const isLandscape = orientation === 'landscape';
   const [alexaModalVisible, setAlexaModalVisible] = useState(false);
   const [connectModalVisible, setConnectModalVisible] = useState(false);
@@ -61,14 +61,14 @@ export function RemoteScreen() {
                 color={isConnected ? Colors.green : Colors.amazonOrange}
               />
               <Text style={[styles.connectBtnText, { color: isConnected ? Colors.green : Colors.amazonOrange }]}>
-                {isConnected ? 'Connected' : 'Connect'}
+                {settings.backendMode === 'demo' ? 'Demo' : isConnected ? 'Connected' : 'Connect'}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
         {isLandscape ? (
-          <LandscapeLayout onAlexaPress={openAlexa} />
+          <LandscapeLayout onAlexaPress={openAlexa} onKeyboardEnter={sendAlexaText} />
         ) : (
           <PortraitLayout onAlexaPress={openAlexa} />
         )}
@@ -129,7 +129,13 @@ function PortraitLayout({ onAlexaPress }: { onAlexaPress: () => void }) {
 }
 
 /* ─── Landscape Layout ────────────────────────────────── */
-function LandscapeLayout({ onAlexaPress }: { onAlexaPress: () => void }) {
+function LandscapeLayout({
+  onAlexaPress,
+  onKeyboardEnter,
+}: {
+  onAlexaPress: () => void;
+  onKeyboardEnter: (text: string) => void;
+}) {
   return (
     <View style={styles.landscapeWrapper}>
       {/* Left column: mini remote */}
@@ -158,7 +164,7 @@ function LandscapeLayout({ onAlexaPress }: { onAlexaPress: () => void }) {
       {/* Right column: keyboard */}
       <View style={styles.landscapeRight}>
         <Text style={styles.keyboardLabel}>Keyboard</Text>
-        <FullKeyboard compact />
+        <FullKeyboard compact onEnter={onKeyboardEnter} />
       </View>
     </View>
   );

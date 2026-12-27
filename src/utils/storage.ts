@@ -18,7 +18,7 @@ const KEYS = {
 };
 
 export type BackgroundType = 'color' | 'image' | 'gradient' | 'default';
-export type BackendMode = 'skill' | 'local';
+export type BackendMode = 'demo' | 'skill' | 'local';
 
 export interface AppSettings {
   backgroundType: BackgroundType;
@@ -33,6 +33,11 @@ export interface AppSettings {
   alexaUserId: string | null;
 }
 
+function parseBackendMode(value: string | null): BackendMode {
+  if (value === 'demo' || value === 'local' || value === 'skill') return value;
+  return DEFAULT_SETTINGS.backendMode;
+}
+
 const DEFAULT_SETTINGS: AppSettings = {
   backgroundType: 'default',
   backgroundColor: '#131921',
@@ -42,7 +47,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   devicePort: '8080',
   echoGeneration: 'show10',
   hapticsEnabled: true,
-  backendMode: 'local',
+  backendMode: 'demo',
   alexaUserId: null,
 };
 
@@ -65,7 +70,7 @@ export const Storage = {
         devicePort: data[KEYS.DEVICE_PORT] ?? DEFAULT_SETTINGS.devicePort,
         echoGeneration: data[KEYS.ECHO_GENERATION] ?? DEFAULT_SETTINGS.echoGeneration,
         hapticsEnabled: data[KEYS.HAPTICS_ENABLED] !== 'false',
-        backendMode: (data[KEYS.BACKEND_MODE] as BackendMode) ?? DEFAULT_SETTINGS.backendMode,
+        backendMode: parseBackendMode(data[KEYS.BACKEND_MODE]),
         alexaUserId: data[KEYS.ALEXA_USER_ID] || null,
       };
     } catch {

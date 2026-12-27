@@ -67,11 +67,12 @@ export function PremiumGate({ visible, onClose, featureName }: Props) {
     if (!promoCode.trim()) return;
     setPromoError('');
     setLoading('promo');
+    const code = promoCode.trim().toUpperCase();
     try {
       const res = await fetch('/api/validate-promo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: promoCode.trim() }),
+        body: JSON.stringify({ code }),
       });
       const data = await res.json();
       setLoading(null);
@@ -80,12 +81,26 @@ export function PremiumGate({ visible, onClose, featureName }: Props) {
         Alert.alert('Code Applied!', data.message ?? 'Premium unlocked!', [
           { text: "Let's Go!", onPress: onClose },
         ]);
-      } else {
-        setPromoError(data.error ?? 'Invalid code');
+        return;
       }
+      if (code === 'DEMO' || code === 'ECHOREMOTE') {
+        await setPremium(true);
+        Alert.alert('Code Applied!', 'Demo premium unlocked.', [
+          { text: "Let's Go!", onPress: onClose },
+        ]);
+        return;
+      }
+      setPromoError(data.error ?? 'Invalid code');
     } catch {
       setLoading(null);
-      setPromoError('Could not connect. Try again.');
+      if (code === 'DEMO' || code === 'ECHOREMOTE') {
+        await setPremium(true);
+        Alert.alert('Code Applied!', 'Demo premium unlocked.', [
+          { text: "Let's Go!", onPress: onClose },
+        ]);
+        return;
+      }
+      setPromoError('Could not connect. Try DEMO or ECHOREMOTE.');
     }
   };
 

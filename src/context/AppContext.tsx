@@ -10,6 +10,7 @@ import React, {
 import { AppSettings, Storage } from '../utils/storage';
 import { EchoControlClient, EchoCommand, CommandResult } from '../utils/echoControl';
 import { RelayCredentials } from '../utils/relayCredentials';
+import { demoDevice, DemoDeviceState } from '../utils/demoDevice';
 
 interface AppContextValue {
   settings: AppSettings;
@@ -22,6 +23,8 @@ interface AppContextValue {
   checkConnection: () => Promise<void>;
   commandHistory: string[];
   refreshHistory: () => Promise<void>;
+  lastResult: CommandResult | null;
+  demoState: DemoDeviceState | null;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -36,16 +39,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     devicePort: '8080',
     echoGeneration: 'show10',
     hapticsEnabled: true,
-    backendMode: 'local',
+    backendMode: 'demo',
     alexaUserId: null,
   });
   const [isConnected, setIsConnected] = useState(false);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [relayToken, setRelayToken] = useState<string | null>(null);
+  const [lastResult, setLastResult] = useState<CommandResult | null>(null);
+  const [demoState, setDemoState] = useState<DemoDeviceState | null>(demoDevice.getState());
   const settingsRef = useRef(settings);
   const tokenRef = useRef<string | null>(null);
   const [client, setClient] = useState<EchoControlClient>(
-    () => new EchoControlClient({ mode: 'local' })
+    () => new EchoControlClient({ mode: 'demo' })
   );
   const clientRef = useRef(client);
 
@@ -101,20 +106,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(interval);
   }, [checkConnection]);
 
+  useEffect(() => {
+    if (settings.backendMode !== 'demo') {
+      setDemoState(null);
+      return;
+    }
+    const unsubscribe = demoDevice.subscribe(setDemoState);
+    const ticker = setInterval(() => demoDevice.tick(), 1000);
+    return () => {
+      unsubscribe();
+      clearInterval(ticker);
+    };
+  }, [settings.backendMode]);
+
   const sendCommand = useCallback(async (
     cmd: EchoCommand,
     payload?: Record<string, unknown>
   ): Promise<CommandResult> => {
     const result = await clientRef.current.sendCommand(cmd, payload);
-    setIsConnected(result.success);
+    setLastResult(result);
+    if (result.success) setIsConnected(true);
+    else if (/unreachable|timeout|not configured|not reachable/i.test(result.message ?? '')) {
+      setIsConnected(false);
+    }
     return result;
   }, [client]);
 
   const sendAlexaText = useCallback(async (text: string): Promise<CommandResult> => {
     const result = await clientRef.current.sendAlexaText(text);
+    setLastResult(result);
     if (result.success) {
+      setIsConnected(true);
       await Storage.addCommandToHistory(text);
       await refreshHistory();
+    } else if (/unreachable|timeout|not configured|not reachable/i.test(result.message ?? '')) {
+      setIsConnected(false);
     }
     return result;
   }, [client]);
@@ -136,6 +162,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       checkConnection,
       commandHistory,
       refreshHistory,
+      lastResult,
+      demoState,
     }}>
       {children}
     </AppContext.Provider>

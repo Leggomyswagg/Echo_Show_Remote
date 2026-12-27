@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from './src/context/AppContext';
 import { PremiumProvider } from './src/context/PremiumContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { CommandFeedback } from './src/components/common/CommandFeedback';
 
 // Enable layout animations on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -22,10 +23,18 @@ SplashScreen.preventAutoHideAsync();
 
 export default function App() {
   const onReady = useCallback(async () => {
-    // Allow all orientations for keyboard support
-    await ScreenOrientation.unlockAsync();
-    // Keep screen on while using remote
-    KeepAwake.activateKeepAwakeAsync();
+    try {
+      // Allow all orientations for keyboard support
+      await ScreenOrientation.unlockAsync();
+    } catch {
+      // Web browsers do not expose orientation locking.
+    }
+    try {
+      // Keep screen on while using remote
+      await KeepAwake.activateKeepAwakeAsync();
+    } catch {
+      // Keep-awake is unavailable in some browser contexts.
+    }
     await SplashScreen.hideAsync();
   }, []);
 
@@ -36,12 +45,13 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <PremiumProvider>
-          <AppProvider>
+        <AppProvider>
+          <PremiumProvider>
             <StatusBar style="light" translucent />
             <AppNavigator />
-          </AppProvider>
-        </PremiumProvider>
+            <CommandFeedback />
+          </PremiumProvider>
+        </AppProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -1,4 +1,5 @@
 node_modules/
+relay/node_modules/
 .expo/
 dist/
 .env
@@ -6,3 +7,4 @@ dist/
 !.env.example
 *.log
 alexa-cookie*.json
+google-services.json

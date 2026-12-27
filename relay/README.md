@@ -8,6 +8,18 @@ The mobile app sends commands to this relay. The relay uses `alexa-remote2` to c
 
 The Alexa Proactive Events API is a notification mechanism; it is not a remote-control API. The previous implementation incorrectly treated proactive events as a command transport. The production architecture therefore uses the established Alexa device-control transport through the relay instead.
 
+## Demo relay
+
+To exercise the HTTP API without Amazon credentials:
+
+```bash
+cd relay
+npm install
+npm run demo
+```
+
+The demo relay listens on port 8080, reports `ready: true`, and accepts the token `demo-token` unless `RELAY_TOKEN` is set.
+
 ## Install
 
 ```bash
