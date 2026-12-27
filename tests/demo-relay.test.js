@@ -7,8 +7,11 @@ function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function waitForHealth(port, token) {
-  for (let i = 0; i < 20; i++) {
+async function waitForHealth(port, token, child, stderr) {
+  for (let i = 0; i < 30; i++) {
+    if (child.exitCode !== null) {
+      throw new Error(`demo relay exited before becoming ready: ${stderr.join('')}`);
+    }
     try {
       const res = await fetch(`http://127.0.0.1:${port}/health`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -17,19 +20,21 @@ async function waitForHealth(port, token) {
     } catch { /* retry */ }
     await wait(100);
   }
-  throw new Error('demo relay did not become ready');
+  throw new Error(`demo relay did not become ready: ${stderr.join('')}`);
 }
 
 test('demo relay authenticates callers and executes media commands', async () => {
   const port = 18080;
   const token = 'demo-test-token';
+  const stderr = [];
   const child = spawn(process.execPath, [path.join(__dirname, '../relay/demo-server.js')], {
     env: { ...process.env, PORT: String(port), RELAY_TOKEN: token },
-    stdio: 'ignore',
+    stdio: ['ignore', 'ignore', 'pipe'],
   });
+  child.stderr.on('data', chunk => stderr.push(String(chunk)));
 
   try {
-    const health = await waitForHealth(port, token);
+    const health = await waitForHealth(port, token, child, stderr);
     const unauthorized = await fetch(`http://127.0.0.1:${port}/health`);
     assert.equal(unauthorized.status, 401);
     const healthBody = await health.json();

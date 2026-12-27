@@ -1,18 +1,9 @@
-const express = require('express');
-
-const app = express();
-app.use(express.json({ limit: '32kb' }));
-app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', process.env.APP_ORIGIN || '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Relay-Token');
-  if (req.method === 'OPTIONS') return res.status(204).end();
-  return next();
-});
+const http = require('http');
 
 const PORT = Number(process.env.PORT || 8080);
 const RELAY_TOKEN = process.env.RELAY_TOKEN || 'demo-token';
 const VOLUME_STEP = 10;
+const MAX_BODY_BYTES = 32 * 1024;
 
 const SUPPORTED_COMMANDS = new Set([
   'power', 'home', 'back', 'menu', 'settings',
@@ -44,10 +35,22 @@ const state = {
   lastAlexaText: null,
 };
 
+function send(res, status, body) {
+  const payload = JSON.stringify(body);
+  res.writeHead(status, {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': process.env.APP_ORIGIN || '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Relay-Token',
+    'Cache-Control': 'no-store',
+  });
+  res.end(payload);
+}
+
 function authorized(req) {
   if (!RELAY_TOKEN) return true;
-  const header = req.get('authorization') || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : req.get('x-relay-token');
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : req.headers['x-relay-token'];
   return token === RELAY_TOKEN;
 }
 
@@ -112,43 +115,102 @@ function applyCommand(command, payload = {}) {
   }
 }
 
-app.get('/ping', (_req, res) => res.json({ ok: true, service: 'echo-show-remote-demo-relay', ready: true, demo: true }));
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        reject(new Error('payload too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (!chunks.length) return resolve({});
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        reject(new Error('invalid JSON'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
 
-app.use(['/health', '/devices', '/command', '/state'], (req, res, next) => (
-  authorized(req) ? next() : res.status(401).json({ error: 'Unauthorized' })
-));
-
-app.get('/health', (_req, res) => res.json({
-  ok: true,
-  ready: true,
-  demo: true,
-  authenticated: Boolean(RELAY_TOKEN),
-  device,
-  state,
-}));
-
-app.get('/devices', (_req, res) => res.json({ devices: [device] }));
-app.get('/state', (_req, res) => res.json({ device, state }));
-
-app.post('/command', (req, res) => {
-  const { command, payload = {}, text } = req.body || {};
-  if (!command || typeof command !== 'string') return res.status(400).json({ error: 'command is required' });
-  if (!SUPPORTED_COMMANDS.has(command)) {
-    return res.status(400).json({ error: `Unsupported command: ${command}`, supportedCommands: [...SUPPORTED_COMMANDS] });
+async function handle(req, res) {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': process.env.APP_ORIGIN || '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Relay-Token',
+    });
+    return res.end();
   }
-  try {
-    const message = applyCommand(command, { ...payload, ...(text !== undefined ? { text } : {}) });
-    return res.json({ ok: true, command, message, demo: true, device, state });
-  } catch (error) {
-    return res.status(400).json({ error: error instanceof Error ? error.message : 'Demo command failed' });
+
+  const url = new URL(req.url || '/', 'http://127.0.0.1');
+
+  if (req.method === 'GET' && url.pathname === '/ping') {
+    return send(res, 200, { ok: true, service: 'echo-show-remote-demo-relay', ready: true, demo: true });
   }
+
+  if (['/health', '/devices', '/command', '/state'].includes(url.pathname) && !authorized(req)) {
+    return send(res, 401, { error: 'Unauthorized' });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/health') {
+    return send(res, 200, {
+      ok: true,
+      ready: true,
+      demo: true,
+      authenticated: Boolean(RELAY_TOKEN),
+      device,
+      state,
+    });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/devices') {
+    return send(res, 200, { devices: [device] });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/state') {
+    return send(res, 200, { device, state });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/command') {
+    let body;
+    try {
+      body = await readJson(req);
+    } catch (error) {
+      return send(res, 400, { error: error instanceof Error ? error.message : 'invalid JSON' });
+    }
+    const { command, payload = {}, text } = body || {};
+    if (!command || typeof command !== 'string') return send(res, 400, { error: 'command is required' });
+    if (!SUPPORTED_COMMANDS.has(command)) {
+      return send(res, 400, { error: `Unsupported command: ${command}`, supportedCommands: [...SUPPORTED_COMMANDS] });
+    }
+    try {
+      const message = applyCommand(command, { ...payload, ...(text !== undefined ? { text } : {}) });
+      return send(res, 200, { ok: true, command, message, demo: true, device, state });
+    } catch (error) {
+      return send(res, 400, { error: error instanceof Error ? error.message : 'Demo command failed' });
+    }
+  }
+
+  return send(res, 404, { error: 'Not found' });
+}
+
+const server = http.createServer((req, res) => {
+  handle(req, res).catch(() => send(res, 500, { error: 'Demo relay error' }));
 });
 
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`[demo-relay] listening on http://0.0.0.0:${PORT}`);
     console.log(`[demo-relay] token: ${RELAY_TOKEN}`);
   });
 }
 
-module.exports = { app, state, device };
+module.exports = { server, state, device };

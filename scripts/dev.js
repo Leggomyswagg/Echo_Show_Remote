@@ -30,7 +30,6 @@ process.on('SIGTERM', () => { shutdown(); process.exit(0); });
 run(process.execPath, [path.join(root, 'relay', 'demo-server.js')], {
   PORT: process.env.RELAY_PORT || '8080',
   RELAY_TOKEN: process.env.RELAY_TOKEN || 'demo-token',
-  NODE_PATH: path.join(root, 'relay', 'node_modules'),
 });
 
 run(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
