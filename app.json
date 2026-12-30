@@ -70,6 +70,9 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single",
+      "name": "Echo Show Remote",
+      "shortName": "Echo Remote",
+      "description": "Live Echo Show remote website, app, and widget.",
       "themeColor": "#090E1A",
       "backgroundColor": "#090E1A"
     },
