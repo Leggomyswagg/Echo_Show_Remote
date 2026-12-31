@@ -2,11 +2,20 @@
 
 Echo Show Remote is a phone and web remote for Amazon Echo Show devices. The public site is [echoshowremote.com](https://echoshowremote.com). It ships with a built-in **demo Echo** so the app is usable immediately, plus a live relay path for real devices.
 
+## Website, app, and widget
+
+- Website: [https://echoshowremote.com](https://echoshowremote.com)
+- Full web app: [https://echoshowremote.com/app](https://echoshowremote.com/app)
+- Compact widget: [https://echoshowremote.com/widget](https://echoshowremote.com/widget)
+
+The current Vercel deployment is [https://echo-show-remote.vercel.app](https://echo-show-remote.vercel.app). Point `echoshowremote.com` at that project and wait for HTTPS before using the custom domain.
+
 ## What you can do right now
 
 - Use the on-screen remote: power, volume, mute, playback, Alexa text commands
 - Open Now Playing, Fire TV, Smart Home, and Macros in demo mode
 - Switch to a local or cloud relay when you have a real Echo and Amazon session
+- Open the compact widget on the website or embed `/widget`
 
 Demo mode simulates an Echo Show in the app. It does not contact Amazon.
 

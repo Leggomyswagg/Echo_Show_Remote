@@ -9,8 +9,8 @@ import * as KeepAwake from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from './src/context/AppContext';
 import { PremiumProvider } from './src/context/PremiumContext';
-import { AppNavigator } from './src/navigation/AppNavigator';
 import { CommandFeedback } from './src/components/common/CommandFeedback';
+import { WebRoot } from './src/web/WebRoot';
 
 // Enable layout animations on Android
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -48,7 +48,7 @@ export default function App() {
         <AppProvider>
           <PremiumProvider>
             <StatusBar style="light" translucent />
-            <AppNavigator />
+            <WebRoot />
             <CommandFeedback />
           </PremiumProvider>
         </AppProvider>
