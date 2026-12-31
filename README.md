@@ -33,7 +33,7 @@ Then open [http://localhost:8081](http://localhost:8081).
 
 `npm start` launches:
 
-- the demo relay on port `8080` with token `demo-token`
+- the demo relay on port `8080` with a token printed at startup
 - the Expo web app on port `8081`
 
 The app starts in **Demo** mode, so you can press remote buttons without configuring Alexa.

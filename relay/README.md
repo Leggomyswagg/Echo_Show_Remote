@@ -18,7 +18,7 @@ npm install
 npm run demo
 ```
 
-The demo relay listens on port 8080, reports `ready: true`, and accepts the token `demo-token` unless `RELAY_TOKEN` is set.
+The demo relay listens on `127.0.0.1:8080`, reports `ready: true`, and requires `RELAY_TOKEN`. If that variable is unset, the demo relay generates a token and prints it at startup.
 
 ## Install
 

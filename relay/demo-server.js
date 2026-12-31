@@ -1,7 +1,9 @@
+const crypto = require('crypto');
 const http = require('http');
 
 const PORT = Number(process.env.PORT || 8080);
-const RELAY_TOKEN = process.env.RELAY_TOKEN || 'demo-token';
+const HOST = process.env.HOST || '127.0.0.1';
+const RELAY_TOKEN = process.env.RELAY_TOKEN || crypto.randomBytes(24).toString('hex');
 const VOLUME_STEP = 10;
 const MAX_BODY_BYTES = 32 * 1024;
 
@@ -48,10 +50,12 @@ function send(res, status, body) {
 }
 
 function authorized(req) {
-  if (!RELAY_TOKEN) return true;
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : req.headers['x-relay-token'];
-  return token === RELAY_TOKEN;
+  if (!token || !RELAY_TOKEN) return false;
+  const left = Buffer.from(String(token));
+  const right = Buffer.from(RELAY_TOKEN);
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
 function applyCommand(command, payload = {}) {
@@ -207,8 +211,8 @@ const server = http.createServer((req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`[demo-relay] listening on http://0.0.0.0:${PORT}`);
+  server.listen(PORT, HOST, () => {
+    console.log(`[demo-relay] listening on http://${HOST}:${PORT}`);
     console.log(`[demo-relay] token: ${RELAY_TOKEN}`);
   });
 }

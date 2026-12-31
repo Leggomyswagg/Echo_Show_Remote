@@ -294,7 +294,7 @@ function doLogin() {
     if (ok) {
       document.getElementById('login').style.display = 'none';
       document.getElementById('app').style.display = 'flex';
-      localStorage.setItem('admin_token', btoa(pw));
+      sessionStorage.removeItem('admin_token');
     } else {
       token = '';
       document.getElementById('login-error').style.display = 'block';
@@ -304,29 +304,11 @@ function doLogin() {
 
 function logout() {
   token = '';
-  localStorage.removeItem('admin_token');
+  sessionStorage.removeItem('admin_token');
   document.getElementById('app').style.display = 'none';
   document.getElementById('login').style.display = 'flex';
   document.getElementById('pw-input').value = '';
 }
-
-// Auto-login from storage
-window.addEventListener('load', () => {
-  const saved = localStorage.getItem('admin_token');
-  if (saved) {
-    try {
-      token = atob(saved);
-      fetchPromos().then(ok => {
-        if (ok) {
-          document.getElementById('login').style.display = 'none';
-          document.getElementById('app').style.display = 'flex';
-        } else {
-          localStorage.removeItem('admin_token');
-        }
-      });
-    } catch {}
-  }
-});
 
 // ── API ──────────────────────────────────────────────────
 async function api(method, body) {

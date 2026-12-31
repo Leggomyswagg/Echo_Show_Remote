@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { timingSafeEqual } from 'crypto';
 import { applyCors } from '../lib/cors';
 import { redis } from '../lib/redis';
 
@@ -16,6 +17,37 @@ export interface Promotion {
 }
 
 const PROMOTIONS_KEY = 'echo_remote:promotions';
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_MAX_FAILURES = 8;
+const authFailures = new Map<string, { count: number; resetAt: number }>();
+
+function clientKey(req: VercelRequest): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) return forwarded.split(',')[0].trim();
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function tooManyAuthFailures(req: VercelRequest): boolean {
+  const current = authFailures.get(clientKey(req));
+  return Boolean(current && Date.now() < current.resetAt && current.count >= AUTH_MAX_FAILURES);
+}
+
+function recordAuthFailure(req: VercelRequest): void {
+  const key = clientKey(req);
+  const now = Date.now();
+  const current = authFailures.get(key);
+  if (!current || now >= current.resetAt) {
+    authFailures.set(key, { count: 1, resetAt: now + AUTH_WINDOW_MS });
+    return;
+  }
+  current.count += 1;
+}
+
+function safeEqual(left: string, right: string): boolean {
+  const a = Uint8Array.from(Buffer.from(left));
+  const b = Uint8Array.from(Buffer.from(right));
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 function cors(req: VercelRequest, res: VercelResponse) {
   applyCors(req, res, 'GET, POST, PUT, DELETE, OPTIONS', 'Content-Type, Authorization');
@@ -24,8 +56,8 @@ function cors(req: VercelRequest, res: VercelResponse) {
 function checkAuth(req: VercelRequest): boolean {
   const pass = process.env.ADMIN_PASSWORD;
   if (!pass) return false;
-  const header = req.headers.authorization ?? '';
-  return header === `Bearer ${pass}`;
+  const header = typeof req.headers.authorization === 'string' ? req.headers.authorization : '';
+  return safeEqual(header, `Bearer ${pass}`);
 }
 
 async function getAll(): Promise<Promotion[]> {
@@ -41,7 +73,11 @@ async function saveAll(promos: Promotion[]): Promise<void> {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' });
+  if (tooManyAuthFailures(req)) return res.status(429).json({ error: 'Too many login attempts' });
+  if (!checkAuth(req)) {
+    recordAuthFailure(req);
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
   if (!redis) return res.status(503).json({ error: 'Promotion storage is not configured' });
 
   if (req.method === 'GET') {

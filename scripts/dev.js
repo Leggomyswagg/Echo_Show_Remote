@@ -1,4 +1,5 @@
 const { spawn } = require('child_process');
+const crypto = require('crypto');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
@@ -27,9 +28,12 @@ function shutdown() {
 process.on('SIGINT', () => { shutdown(); process.exit(0); });
 process.on('SIGTERM', () => { shutdown(); process.exit(0); });
 
+const relayToken = process.env.RELAY_TOKEN || crypto.randomBytes(24).toString('hex');
+
 run(process.execPath, [path.join(root, 'relay', 'demo-server.js')], {
   PORT: process.env.RELAY_PORT || '8080',
-  RELAY_TOKEN: process.env.RELAY_TOKEN || 'demo-token',
+  HOST: process.env.RELAY_HOST || '127.0.0.1',
+  RELAY_TOKEN: relayToken,
 });
 
 run(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
